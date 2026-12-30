@@ -1,0 +1,702 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>漫畫式教材生成術｜苗栗三灣教師研習（離線版）</title>
+<meta name="claude:search" content="一份 25 頁的網頁式教師研習簡報，主題是用 AI 把課本概念做成四格漫畫教材，含反向提示詞、角色鎖定、生成神器五步驟、分組實作、抽題轉盤、AI 漫畫檢核燈箱與快問快答。普普藝術美式漫畫風，黃紅藍粉綠網點背景、粗黑框與爆炸對話框，可用方向鍵或按鈕翻頁，有目錄、音效與全螢幕。">
+<meta name="author" content="紅焰教學">
+<style>
+/* ===== 紅焰教學｜普普藝術翻頁簡報（比照 1217 宜蘭家長場） ===== */
+:root{
+  color-scheme:light;
+  --y:#ffe14d; --r:#ff3b3b; --b:#2fb6ff; --p:#ff5fb0; --g:#4fe08a;
+  --k:#111; --w:#fff; --paper:#fff6d8;
+  --dot:radial-gradient(rgba(17,17,17,.16) 24%, transparent 26%);
+  --star:none;
+}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--k);color:var(--k);font:500 17px/1.55 "Noto Sans TC","Microsoft JhengHei","PingFang TC",system-ui,sans-serif;overflow:hidden}
+button{font:inherit;cursor:pointer}
+button:focus-visible,a:focus-visible{outline:4px solid var(--b);outline-offset:3px}
+
+.bar{position:fixed;inset:0 0 auto 0;height:56px;display:flex;align-items:center;gap:10px;padding:0 14px;background:var(--y);border-bottom:5px solid var(--k);z-index:5}
+.logo{font:900 18px "Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;background:var(--r);color:var(--w);padding:3px 10px;border:3px solid var(--k);box-shadow:3px 3px 0 var(--k);transform:rotate(-2deg);white-space:nowrap}
+.btitle{flex:1;font-weight:900;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.count{font:26px "Bangers",Impact,"Arial Black",sans-serif;letter-spacing:1px;white-space:nowrap}
+.ib{width:44px;height:44px;border:3px solid var(--k);background:var(--w);box-shadow:3px 3px 0 var(--k);font-weight:900;font-size:16px}
+.ib:active{transform:translate(3px,3px);box-shadow:none}
+
+#deck{position:fixed;top:56px;bottom:64px;left:0;right:0;display:flex;overflow-x:auto;overflow-y:hidden;scroll-snap-type:x mandatory;scroll-behavior:smooth;scrollbar-width:none}
+#deck::-webkit-scrollbar{display:none}
+.slide{flex:0 0 100%;scroll-snap-align:start;overflow-y:auto;padding:clamp(12px,2.4vw,30px);background:var(--slidebg,var(--b));background-image:var(--dot);background-size:16px 16px}
+.frame{position:relative;max-width:1240px;min-height:100%;margin:0 auto;background:var(--paper);border:6px solid var(--k);box-shadow:12px 12px 0 var(--k);padding:clamp(18px,3.4vw,44px);display:flex;flex-direction:column;gap:clamp(12px,2vw,22px)}
+
+.foot{position:fixed;inset:auto 0 0 0;height:64px;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 14px;background:var(--y);border-top:5px solid var(--k);z-index:5}
+.nb{min-width:120px;height:46px;border:4px solid var(--k);background:var(--r);color:var(--w);font:24px "Bangers",Impact,"Arial Black",sans-serif;letter-spacing:1px;box-shadow:4px 4px 0 var(--k)}
+.nb.nx{background:var(--b);color:var(--k)}
+.nb:active{transform:translate(4px,4px);box-shadow:none}
+.prog{flex:1;height:18px;border:4px solid var(--k);background:var(--w);overflow:hidden}
+.prog i{display:block;height:100%;width:0;background:var(--p);background-image:var(--dot);background-size:8px 8px;transition:width .3s}
+
+h1,h2,h3{margin:0;font-weight:900;line-height:1.08}
+h1{font-size:clamp(40px,7vw,92px)}
+h2{font-size:clamp(30px,4.4vw,54px)}
+h3{font-size:clamp(20px,2.2vw,28px)}
+p{margin:0}
+.en{font-family:"Bangers",Impact,"Arial Black",sans-serif;letter-spacing:2px;font-weight:400}
+.kick{align-self:flex-start;font:900 clamp(15px,1.6vw,19px) "Noto Sans TC","Microsoft JhengHei","PingFang TC",sans-serif;background:var(--k);color:var(--y);padding:4px 12px;transform:rotate(-1.5deg)}
+.lead{font-size:clamp(18px,2vw,23px);font-weight:700}
+mark{background:var(--y);padding:0 4px;box-shadow:inset 0 -6px 0 var(--p)}
+b{font-weight:900}
+
+.grid{display:grid;gap:clamp(10px,1.6vw,18px)}
+.g2{grid-template-columns:repeat(auto-fit,minmax(min(100%,320px),1fr))}
+.g3{grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr))}
+.g4{grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr))}
+.box{border:4px solid var(--k);box-shadow:6px 6px 0 var(--k);padding:clamp(12px,1.6vw,20px);background:var(--w)}
+.box.y{background:var(--y)}.box.r{background:var(--r);color:var(--w)}.box.b{background:var(--b)}.box.p{background:var(--p)}.box.g{background:var(--g)}
+.box h3{margin-bottom:6px}
+.box p{font-size:clamp(16px,1.6vw,19px)}
+.num{font:clamp(34px,4vw,52px)/1 "Bangers",Impact,"Arial Black",sans-serif;letter-spacing:1px}
+
+.bubble{position:relative;background:var(--w);border:5px solid var(--k);border-radius:28px;padding:clamp(14px,2vw,24px);font-size:clamp(18px,2vw,24px);font-weight:700}
+.bubble::after{content:"";position:absolute;left:42px;bottom:-30px;border:15px solid transparent;border-top:22px solid var(--k);border-left:0}
+.bubble::before{content:"";position:absolute;left:47px;bottom:-19px;border:10px solid transparent;border-top:15px solid var(--w);border-left:0;z-index:1}
+.bubble small{display:block;margin-top:8px;font-size:14px;font-weight:700;color:#555}
+
+.burst{position:absolute;display:grid;place-items:center;width:clamp(110px,15vw,190px);aspect-ratio:1;background:var(--y);clip-path:var(--star);filter:drop-shadow(4px 4px 0 var(--k));font:clamp(24px,3.2vw,42px) "Bangers",Impact,"Arial Black",sans-serif;letter-spacing:1px;transform:rotate(-10deg);pointer-events:none}
+.burst.r{background:var(--r);color:var(--w)}.burst.b{background:var(--b)}.burst.p{background:var(--p)}
+.burst span{transform:rotate(4deg)}
+.tr{top:-34px;right:-20px}.br{bottom:-30px;right:-18px}
+
+.prompt{position:relative;background:var(--w);border:4px dashed var(--k);padding:clamp(14px,1.8vw,22px) clamp(14px,1.8vw,22px) 70px}
+.prompt .tag{position:absolute;top:-16px;left:14px;background:var(--b);border:3px solid var(--k);padding:1px 10px;font-weight:900;font-size:14px}
+.prompt .pt{font-size:clamp(17px,1.8vw,21px);font-weight:700;white-space:pre-line}
+.copy{position:absolute;right:12px;bottom:12px;height:44px;padding:0 16px;border:3px solid var(--k);background:var(--y);font-weight:900;box-shadow:3px 3px 0 var(--k)}
+.copy:active{transform:translate(3px,3px);box-shadow:none}
+.check{display:flex;gap:10px;align-items:flex-start;background:var(--k);color:var(--w);padding:12px 16px;font-weight:700;font-size:clamp(16px,1.6vw,19px)}
+.check .en{color:var(--y);font-size:22px;flex:none}
+.law{align-self:flex-start;font-weight:900;font-size:14px;background:var(--p);border:3px solid var(--k);padding:2px 10px}
+.steps{display:flex;flex-wrap:wrap;gap:10px;font-weight:700}
+.steps span{background:var(--w);border:3px solid var(--k);padding:4px 10px}
+.steps.plus span:not(:last-child)::after{content:" ＋"}
+
+.cover{background:var(--r)}
+.cover .frame{background:var(--y);justify-content:center;overflow:hidden}
+.cover h1{font-size:clamp(46px,8.4vw,118px)}
+.cover h1 .l2{display:inline-block;background:var(--k);color:var(--y);padding:0 14px;margin-top:8px;transform:rotate(-2deg)}
+.meta{display:flex;flex-wrap:wrap;gap:10px}
+.meta span{background:var(--w);border:4px solid var(--k);box-shadow:4px 4px 0 var(--k);padding:6px 14px;font-weight:900;font-size:clamp(15px,1.7vw,20px)}
+/* 封面四格小漫畫 */
+.strip{position:absolute;right:clamp(14px,5vw,80px);bottom:clamp(14px,5vw,60px);width:clamp(130px,18vw,240px);display:grid;grid-template-columns:1fr 1fr;gap:8px;padding:10px;background:var(--k);transform:rotate(7deg);box-shadow:10px 10px 0 var(--r)}
+.strip i{aspect-ratio:1;display:grid;place-items:center;font:clamp(18px,2.4vw,30px) "Bangers",Impact,"Arial Black",sans-serif;font-style:normal;color:var(--k);border:3px solid var(--w);background-image:var(--dot);background-size:8px 8px}
+.strip i:nth-child(1){background-color:var(--b)}.strip i:nth-child(2){background-color:var(--p)}.strip i:nth-child(3){background-color:var(--g)}.strip i:nth-child(4){background-color:var(--y)}
+
+.sec .frame{justify-content:center;align-items:flex-start;overflow:hidden}
+.sec h2{font-size:clamp(46px,8vw,110px)}
+.big{font:clamp(70px,14vw,190px)/.9 "Bangers",Impact,"Arial Black",sans-serif;letter-spacing:4px;color:var(--w);-webkit-text-stroke:4px var(--k);text-shadow:8px 8px 0 var(--k)}
+
+.road{display:grid;gap:10px}
+.road div{display:grid;grid-template-columns:110px minmax(0,1fr);align-items:stretch;border:4px solid var(--k);background:var(--w);box-shadow:5px 5px 0 var(--k)}
+.road b{display:grid;place-items:center;background:var(--k);color:var(--y);font:24px "Bangers",Impact,"Arial Black",sans-serif;letter-spacing:1px}
+.road span{padding:10px 14px;font-weight:700;font-size:clamp(16px,1.7vw,20px)}
+
+.faq{display:grid;gap:10px}
+.faq button{width:100%;text-align:left;display:flex;justify-content:space-between;gap:12px;align-items:center;padding:12px 16px;border:4px solid var(--k);background:var(--w);font-weight:900;font-size:clamp(16px,1.7vw,20px);box-shadow:4px 4px 0 var(--k)}
+.faq button[aria-expanded=true]{background:var(--b)}
+.faq button i{font:26px "Bangers",Impact,"Arial Black",sans-serif;font-style:normal}
+.faq .ans{display:none;border:4px solid var(--k);border-top:0;background:var(--paper);padding:12px 16px;margin-top:-10px;font-size:clamp(16px,1.6vw,19px)}
+
+.pick{display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.go{height:64px;padding:0 28px;border:5px solid var(--k);background:var(--r);color:var(--w);font:32px "Bangers",Impact,"Arial Black",sans-serif;letter-spacing:2px;box-shadow:6px 6px 0 var(--k)}
+.go:active{transform:translate(6px,6px);box-shadow:none}
+#pickOut{min-height:160px}
+
+.toast{position:fixed;left:50%;bottom:84px;transform:translateX(-50%) rotate(-2deg);background:var(--k);color:var(--y);font-weight:900;padding:10px 18px;border:3px solid var(--y);z-index:9;display:none}
+
+@media(max-width:700px){
+  .btitle{display:none}
+  .nb{min-width:90px}
+  .strip{display:none}
+  .burst{width:96px}
+  .road div{grid-template-columns:80px minmax(0,1fr)}
+  .frame{box-shadow:7px 7px 0 var(--k)}
+}
+@media(prefers-reduced-motion:reduce){#deck{scroll-behavior:auto}.prog i{transition:none}}
+.lbtn{display:block;width:100%;cursor:pointer;text-align:left;font:inherit;color:inherit}
+.lbtn .more{display:inline-block;margin-top:10px;background:var(--r);color:var(--w);border:3px solid var(--k);padding:2px 10px;font-weight:900;font-size:14px;box-shadow:3px 3px 0 var(--k)}
+.lbtn:hover{transform:translate(-2px,-2px);box-shadow:8px 8px 0 var(--k)}
+.lb{position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:16px;background:rgba(17,17,17,.72)}
+.lb.on{display:grid}
+.lbin{position:relative;width:min(1100px,100%);max-height:calc(100vh - 32px);overflow-y:auto;background:var(--paper);border:6px solid var(--k);box-shadow:12px 12px 0 var(--r);padding:clamp(16px,3vw,32px);display:flex;flex-direction:column;gap:14px}
+.lbx{position:absolute;top:10px;right:10px;width:44px;height:44px;border:3px solid var(--k);background:var(--y);font-weight:900;font-size:20px;box-shadow:3px 3px 0 var(--k);cursor:pointer}
+.case{border:4px solid var(--k);background:var(--w);box-shadow:6px 6px 0 var(--k);padding:14px;display:flex;flex-direction:column;gap:8px}
+.case .q{font-weight:900}.case .ai{background:#eef6ff;border:3px dashed var(--k);padding:8px 10px;font-weight:700}
+.case .bad{background:var(--r);color:var(--w);padding:6px 10px;font-weight:700}.case .ok{background:var(--g);padding:6px 10px;font-weight:700}
+.case p{font-size:clamp(15px,1.5vw,17px)}
+.bubble.lbtn{border-radius:28px}
+.warn{background:var(--y);border:4px solid var(--k);padding:10px 14px;font-weight:900;box-shadow:4px 4px 0 var(--k)}
+
+.tocbtn{height:44px;padding:0 12px;border:3px solid var(--k);background:var(--r);color:var(--w);box-shadow:3px 3px 0 var(--k);font-weight:900;font-size:16px;white-space:nowrap}
+.golinks{display:flex;flex-wrap:wrap;gap:12px;margin:18px 0 6px}
+.golink{display:inline-flex;align-items:center;height:48px;padding:0 16px;border:3px solid var(--k);background:var(--r);color:var(--w);box-shadow:4px 4px 0 var(--k);font-weight:900;font-size:18px;text-decoration:none;white-space:nowrap}
+.golink.alt{background:var(--y);color:var(--k)}
+.golink:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--k)}
+.golink:active{transform:translate(3px,3px);box-shadow:none}
+.tocbtn:active{transform:translate(3px,3px);box-shadow:none}
+.toc{position:fixed;inset:0;z-index:20;display:none;place-items:center;padding:16px;background:rgba(17,17,17,.72)}
+.toc.on{display:grid}
+.tocin{position:relative;width:min(980px,100%);max-height:calc(100vh - 32px);overflow-y:auto;background:var(--paper);border:6px solid var(--k);box-shadow:12px 12px 0 var(--b);padding:clamp(16px,3vw,30px)}
+.tocin h2{margin:0 0 14px;font-size:clamp(24px,3vw,34px);font-weight:900}
+.tocgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:14px}
+.tch{border:4px solid var(--k);background:var(--w);box-shadow:5px 5px 0 var(--k)}
+.tch h3{margin:0;padding:8px 12px;font-size:18px;font-weight:900;border-bottom:4px solid var(--k);background:var(--c,var(--y))}
+.tch ol{list-style:none;margin:0;padding:6px}
+.tch button{display:flex;gap:10px;align-items:center;width:100%;text-align:left;border:0;background:none;padding:8px;font-weight:700;font-size:16px;border-radius:6px}
+.tch button:hover{background:var(--paper)}
+.tch button[aria-current="true"]{background:var(--y);outline:3px solid var(--k)}
+.tch .no{flex:0 0 auto;min-width:34px;text-align:center;font:20px "Bangers",Impact,"Arial Black",sans-serif;letter-spacing:1px;background:var(--k);color:var(--w);padding:1px 6px}
+@media(max-width:700px){.tocbtn{padding:0 8px;font-size:14px}}
+@media(max-width:420px){.logo{display:none}}
+</style>
+</head>
+<body>
+
+<header class="bar">
+  <span class="logo">紅焰教學</span>
+  <span class="btitle">漫畫式教材生成術｜苗栗三灣教師研習</span>
+  <button class="tocbtn" id="tocBtn" type="button" aria-haspopup="dialog" aria-controls="toc">☰ 目錄</button>
+  <span class="count" id="count">1 / 1</span>
+  <button class="ib" id="snd" aria-label="音效開關" title="音效開關">🔊</button>
+  <button class="ib" id="fs" aria-label="全螢幕" title="全螢幕">⛶</button>
+</header>
+
+<div class="toc" id="toc" role="dialog" aria-modal="true" aria-labelledby="tocTitle">
+  <div class="tocin">
+    <button class="lbx" id="tocX" type="button" aria-label="關閉目錄">✕</button>
+    <h2 id="tocTitle">📚 目錄｜點一下就跳到那一頁</h2>
+    <div class="tocgrid" id="tocGrid"></div>
+  </div>
+</div>
+<main id="deck">
+
+<!-- 1 封面 -->
+<section class="slide cover" data-t="封面">
+  <div class="frame">
+    <div class="kick">苗栗三灣｜教師增能研習</div>
+    <h1>漫畫式教材<br><span class="l2">生成術！</span></h1>
+    <p class="lead">用 AI 把一個課本概念，畫成學生一看就懂的四格漫畫</p>
+    <div class="meta"><span>2026/12/30（三）下午</span><span>三小時實作工作坊</span><span>講者｜紅焰教學</span></div>
+    <div class="strip" aria-hidden="true"><i>起</i><i>承</i><i>轉</i><i>合</i></div>
+    <div class="burst tr"><span>POW!</span></div>
+  </div>
+</section>
+
+<!-- 2 路線圖 -->
+<section class="slide" style="--slidebg:var(--p)" data-t="今天路線圖">
+  <div class="frame">
+    <div class="kick">今天路線圖</div>
+    <h2>三小時，五個站</h2>
+    <div class="road">
+      <div><b>0–20'</b><span>為什麼用漫畫教？拆解一份 AI 漫畫教材</span></div>
+      <div><b>20–50'</b><span>🧠 示範一：反向提示詞、先排大綱、鎖定角色</span></div>
+      <div><b>50–80'</b><span>⚙️ 示範二：漫畫教材生成神器五步驟</span></div>
+      <div><b>80–90'</b><span>☕ 休息一下，想好你要畫的單元</span></div>
+      <div><b>90–140'</b><span>✏️ 分組實作：做出你的第一份四格漫畫</span></div>
+      <div><b>140–180'</b><span>🛡️ 檢核、畫廊漫步、快問快答、帶走工具包</span></div>
+    </div>
+    <div class="burst p br"><span>GO!</span></div>
+  </div>
+</section>
+
+<!-- 3 為什麼用漫畫 -->
+<section class="slide" style="--slidebg:var(--y)" data-t="為什麼用漫畫教">
+  <div class="frame">
+    <div class="kick">為什麼是「漫畫」？</div>
+    <h2>漫畫幫課本做了三件事</h2>
+    <div class="grid g3">
+      <div class="bubble">抽象概念有了<mark>臉</mark>和<mark>場景</mark><small>角色替學生問出心裡的問題</small></div>
+      <div class="bubble">一格只講<mark>一個重點</mark><small>大概念被切成好消化的小句</small></div>
+      <div class="bubble">起承轉合讓人想<mark>翻下一格</mark><small>故事帶著學生把概念讀完</small></div>
+    </div>
+    <div class="box r" style="margin-top:18px"><h3>今天的目標</h3><p>每位老師帶走<b>一份自己單元的四格漫畫</b>，和一組回學校就能重複使用的提示詞。</p></div>
+  </div>
+</section>
+
+<!-- 4 範例拆解 -->
+<section class="slide" style="--slidebg:var(--b)" data-t="範例：注意力經濟">
+  <div class="frame">
+    <div class="law">範例作品｜Q 版 3D 漫畫・4 頁 16 格</div>
+    <h2>拆解〈注意力經濟〉漫畫</h2>
+    <div class="grid g3">
+      <button class="box y lbtn" type="button" data-lb="lbCast" aria-haspopup="dialog"><div class="num">01</div><h3>三個角色</h3><p>學生小宇、紅焰老師、推推機器人，各有任務</p><span class="more">點我看角色分工 ▶</span></button>
+      <button class="box p lbtn" type="button" data-lb="lbPlot" aria-haspopup="dialog"><div class="num">02</div><h3>四頁起承轉合</h3><p>從「滑不停」到「找回注意力」</p><span class="more">點我看劇情骨架 ▶</span></button>
+      <button class="box g lbtn" type="button" data-lb="lbPanel" aria-haspopup="dialog"><div class="num">03</div><h3>一格一個知識點</h3><p>對話短、畫面清楚、重點有標示</p><span class="more">點我看一格怎麼寫 ▶</span></button>
+    </div>
+    <div class="golinks">
+      <a class="golink" href="comic/attention-economy-reader.html" target="_blank" rel="noopener">📖 打開漫畫翻頁閱讀器 ▶</a>
+      <a class="golink alt" href="comic/attention-economy-comic.pdf" target="_blank" rel="noopener">📄 漫畫 PDF（4 頁）▶</a>
+    </div>
+    <div class="bubble">先看懂一份好漫畫的「骨架」，再請 AI 照著骨架長肉！</div>
+  </div>
+</section>
+
+<!-- 5 工具三步驟 -->
+<section class="slide" style="--slidebg:var(--g)" data-t="今天的三樣工具">
+  <div class="frame">
+    <div class="kick">今天會用到的三樣工具</div>
+    <h2>一個帳號，三個幫手</h2>
+    <div class="grid g3">
+      <div class="box y"><div class="num">01</div><h3>Gemini 對話</h3><p>當你的編劇：提問、排大綱、寫分鏡與台詞。</p></div>
+      <div class="box b"><div class="num">02</div><h3>Gemini 生圖</h3><p>當你的畫家：照角色描述與分鏡畫出每一格。</p></div>
+      <div class="box p"><div class="num">03</div><h3>漫畫教材生成神器</h3><p>紅焰教學自製網頁工具：上傳教材到下載漫畫，一條龍。</p></div>
+    </div>
+    <div class="check"><span class="en">TIP</span><span>畫面以當天版本為準；生圖次數依帳號方案而定，示範用的圖先備好一份。</span></div>
+  </div>
+</section>
+
+<!-- 6 示範一分隔 -->
+<section class="slide sec" style="--slidebg:var(--r)" data-t="示範一：先想再畫">
+  <div class="frame" style="background:var(--b)">
+    <div class="kick">第一站</div>
+    <div class="big">THINK!</div>
+    <h2>🧠 先想，再畫</h2>
+    <p class="lead">別急著叫 AI 畫，先讓它問你問題</p>
+    <div class="burst tr"><span>先問!</span></div>
+  </div>
+</section>
+
+<!-- 18 抽題 -->
+<section class="slide" style="--slidebg:var(--p)" data-t="想不到題目？抽一個">
+  <div class="frame">
+    <div class="kick">還沒想好單元？</div>
+    <h2>想不到題目？按下去！</h2>
+    <div class="pick"><button class="go" id="spin">SPIN!</button><span class="lead">隨機抽一個練習主題</span></div>
+    <div id="pickOut" class="prompt"><span class="tag">抽中的主題</span><p class="pt">按下 SPIN! 抽一個主題</p><button class="copy">複製提示詞</button></div>
+  </div>
+</section>
+
+<!-- 7 反向提示詞 -->
+<section class="slide" style="--slidebg:var(--y)" data-t="A 反向提示詞">
+  <div class="frame">
+    <div class="law">步驟 A｜讓 AI 先發問</div>
+    <h2>A｜反向提示詞</h2>
+    <div class="steps"><span>🙅 先不要叫它畫</span><span>❓ 讓 AI 問你</span><span>💬 你回答＝教學重點</span></div>
+    <div class="prompt"><span class="tag">提示詞</span><p class="pt">我想把「＿＿＿」這個單元做成一份給國小＿年級學生看的漫畫來說明。在你開始畫之前，你有什麼問題要問我？請一次問我 5 個以內的問題。</p><button class="copy">複製提示詞</button></div>
+    <div class="check"><span class="en">WHY?</span><span>AI 問的問題（對象、重點、長度、風格）就是你備課本來就該想清楚的事。</span></div>
+  </div>
+</section>
+
+<!-- 8 先排大綱 -->
+<section class="slide" style="--slidebg:var(--p)" data-t="B 先排大綱">
+  <div class="frame">
+    <div class="law">步驟 B｜先討論，不急著做</div>
+    <h2>B｜四格大綱先排好</h2>
+    <div class="prompt"><span class="tag">提示詞</span><p class="pt">請先不要畫圖。幫我規劃一份 4 格漫畫的大綱，用表格列出：格數、這一格要教的一個重點、畫面內容、角色台詞（每句 15 字以內）。我確認後再進下一步。</p><button class="copy">複製提示詞</button></div>
+    <div class="grid g2">
+      <div class="box b"><h3>📌 一格一個重點</h3><p>四格就是四個重點，超過就拆成兩份。</p></div>
+      <div class="box y"><h3>🗨️ 台詞 15 字內</h3><p>對話框塞太多字，AI 生圖最容易出錯字。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 9 角色鎖定 -->
+<section class="slide" style="--slidebg:var(--b)" data-t="C 角色鎖定">
+  <div class="frame">
+    <div class="law">步驟 C｜每一格長得一樣</div>
+    <h2>C｜角色鎖定卡</h2>
+    <div class="steps"><span>👤 外型</span><span>👕 衣著</span><span>😄 個性與口頭禪</span></div>
+    <div class="prompt"><span class="tag">提示詞</span><p class="pt">主角是一位短髮、戴圓框眼鏡、穿綠色背心的國小四年級女孩，叫做小芽，個性好奇，口頭禪是「為什麼呢？」。之後每一格都要維持一模一樣的臉、髮型和衣服。</p><button class="copy">複製提示詞</button></div>
+    <div class="check"><span class="en">LOCK!</span><span>把這段角色描述存起來，每次生圖都整段貼上，角色才不會「變臉」。</span></div>
+    <div class="burst p br"><span>同一人!</span></div>
+  </div>
+</section>
+
+<!-- 10 示範二分隔 -->
+<section class="slide sec" style="--slidebg:var(--b)" data-t="示範二：生成神器">
+  <div class="frame" style="background:var(--p)">
+    <div class="kick">第二站</div>
+    <div class="big">BAM!</div>
+    <h2>⚙️ 漫畫教材生成神器</h2>
+    <p class="lead">從一頁課文到一張可列印的漫畫</p>
+    <div class="burst b tr"><span>一條龍!</span></div>
+  </div>
+</section>
+
+<!-- 11 五步驟 -->
+<section class="slide" style="--slidebg:var(--g)" data-t="D 五步驟">
+  <div class="frame">
+    <div class="kick">紅焰教學自製工具</div>
+    <h2>D｜生成神器五步驟</h2>
+    <div class="road">
+      <div><b>STEP 1</b><span>📄 上傳課文圖片或 PDF，AI 辨識成文字</span></div>
+      <div><b>STEP 2</b><span>🎯 寫下你的教學重點，讓劇情一定帶到它</span></div>
+      <div><b>STEP 3</b><span>🎨 設定標題、年級、畫風、格數與主角</span></div>
+      <div><b>STEP 4</b><span>✍️ 檢查分鏡腳本，台詞可以自己改</span></div>
+      <div><b>STEP 5</b><span>🖼️ 生圖，排成單頁漫畫或逐格打包下載</span></div>
+    </div>
+    <div class="check"><span class="en">TIP</span><span>Step 2 是老師的靈魂：AI 會編故事，但「要教什麼」只有你知道。</span></div>
+  </div>
+</section>
+
+<!-- 12 分鏡腳本 -->
+<section class="slide" style="--slidebg:var(--y)" data-t="E 分鏡腳本">
+  <div class="frame">
+    <div class="law">步驟 E｜AI 當編劇</div>
+    <h2>E｜課文變分鏡腳本</h2>
+    <div class="prompt"><span class="tag">提示詞</span><p class="pt">你是一位專業的漫畫編劇。請把下面的課文改編成一份有趣的 4 格漫畫腳本，給國小＿年級學生閱讀。
+教學重點：＿＿＿
+每一格請寫出：畫面描述、出場角色、角色台詞（15 字以內）。
+課文：（貼上課文）</p><button class="copy">複製提示詞</button></div>
+    <div class="grid g2">
+      <div class="box b"><h3>✏️ 改台詞</h3><p>覺得不像你的學生會說的話？直接改。</p></div>
+      <div class="box p"><h3>🔁 改完重寫畫面</h3><p>台詞改了，請 AI 依新台詞重寫那一格的畫面描述。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 13 生圖公式 -->
+<section class="slide" style="--slidebg:var(--r)" data-t="F 生圖公式">
+  <div class="frame">
+    <div class="law">步驟 F｜AI 當畫家</div>
+    <h2>F｜一格漫畫的生圖公式</h2>
+    <div class="steps plus"><span>畫風</span><span>角色鎖定卡</span><span>畫面描述</span><span>對話框文字</span><span>不要出現的</span><span>比例</span></div>
+    <div class="prompt"><span class="tag">提示詞</span><p class="pt">請畫一格 Q 版漫畫，16:9 橫式。
+角色：（貼上角色鎖定卡）
+畫面：小芽在教室窗邊，看著窗外的雨，一臉疑惑。
+對話框：小芽說「雨是從哪裡來的？」（繁體中文、大字）
+不要：模糊、錯字、多餘的手指、角色換衣服。</p><button class="copy">複製提示詞</button></div>
+    <div class="burst y br"><span>畫!</span></div>
+  </div>
+</section>
+
+<!-- 14 修圖技巧 -->
+<section class="slide" style="--slidebg:var(--p)" data-t="G 救援小技巧">
+  <div class="frame">
+    <div class="kick">畫壞了別慌</div>
+    <h2>G｜四個救援小技巧</h2>
+    <div class="grid g2">
+      <div class="box y"><h3>😵 角色變臉</h3><p>重新整段貼上角色鎖定卡，並附上第一格當參考圖。</p></div>
+      <div class="box b"><h3>🔤 字變亂碼</h3><p>台詞再縮短；或請 AI 畫空白對話框，字自己打上去。</p></div>
+      <div class="box g"><h3>🖐️ 手腳怪怪的</h3><p>請 AI 改成手放背後、拿書或半身構圖。</p></div>
+      <div class="box"><h3>📏 格數太多</h3><p>第一次先做 4 格，熟了再挑戰 6 格、8 格。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 15 休息 -->
+<section class="slide sec" style="--slidebg:var(--y)" data-t="休息">
+  <div class="frame" style="background:var(--b)">
+    <div class="kick">休息 10 分鐘</div>
+    <div class="big" style="color:var(--y)">BREAK!</div>
+    <div class="bubble" style="max-width:760px">休息時想一想：<br>你最想把<b>哪一個單元</b>畫成漫畫？<br>寫在便利貼或 Padlet 上，等一下分組用！</div>
+  </div>
+</section>
+
+<!-- 16 實作分隔 -->
+<section class="slide sec" style="--slidebg:var(--g)" data-t="實作：輪到你">
+  <div class="frame" style="background:var(--y)">
+    <div class="kick">第三站</div>
+    <div class="big" style="color:var(--r)">DRAW!</div>
+    <h2>✏️ 輪到你了</h2>
+    <p class="lead">50 分鐘，做出你的第一份四格漫畫</p>
+    <div class="burst r tr"><span>開工!</span></div>
+  </div>
+</section>
+
+<!-- 17 實作任務 -->
+<section class="slide" style="--slidebg:var(--b)" data-t="H 實作任務">
+  <div class="frame">
+    <div class="kick">分組實作｜3–4 人一組</div>
+    <h2>H｜四格漫畫任務卡</h2>
+    <div class="road">
+      <div><b>10'</b><span>🎯 選一個單元，挑出一個要教的概念</span></div>
+      <div><b>10'</b><span>❓ 用反向提示詞讓 AI 問你，再排四格大綱</span></div>
+      <div><b>20'</b><span>🎨 寫角色鎖定卡，一格一格生圖</span></div>
+      <div><b>10'</b><span>✅ 用檢核表檢查，修好再上傳</span></div>
+    </div>
+    <div class="grid g3">
+      <div class="box y"><h3>📝 編劇</h3><p>負責大綱與台詞</p></div>
+      <div class="box p"><h3>🎨 美術</h3><p>負責角色卡與生圖</p></div>
+      <div class="box g"><h3>🔍 校對</h3><p>負責知識與錯字檢查</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 19 檢核分隔 -->
+<section class="slide sec" style="--slidebg:var(--y)" data-t="檢核與分享">
+  <div class="frame" style="background:var(--r)">
+    <div class="kick">第四站</div>
+    <div class="big" style="color:var(--y)">STOP!</div>
+    <h2 style="color:var(--w)">🛡️ 檢核與分享</h2>
+    <p class="lead" style="color:var(--w)">畫得漂亮，更要教得正確</p>
+  </div>
+</section>
+
+<!-- 20 抓 AI 漫畫的錯 -->
+<section class="slide" style="--slidebg:var(--b)" data-t="I 抓 AI 漫畫的錯">
+  <div class="frame">
+    <div class="law">數位素養｜老師是最後一道關</div>
+    <h2>I｜抓出 AI 漫畫的錯</h2>
+    <div class="grid g3">
+      <button class="box y lbtn" type="button" data-lb="lbErr1" aria-haspopup="dialog"><div class="num">01</div><h3>知識說錯</h3><p>畫面很可愛，內容卻不對</p><span class="more">點我看例子 ▶</span></button>
+      <button class="box p lbtn" type="button" data-lb="lbErr2" aria-haspopup="dialog"><div class="num">02</div><h3>文字出錯</h3><p>簡體字、錯字、亂碼</p><span class="more">點我看例子 ▶</span></button>
+      <button class="box g lbtn" type="button" data-lb="lbErr3" aria-haspopup="dialog"><div class="num">03</div><h3>畫面走樣</h3><p>變臉、多手指、物件錯置</p><span class="more">點我看例子 ▶</span></button>
+    </div>
+    <div class="bubble">讓學生一起當「漫畫偵探」找錯，也是一堂很好的媒體識讀課！</div>
+    <div class="burst r br"><span>BUSTED!</span></div>
+  </div>
+</section>
+
+<!-- 21 四項檢核 -->
+<section class="slide" style="--slidebg:var(--r)" data-t="四項檢核表">
+  <div class="frame">
+    <div class="kick">上傳前打勾</div>
+    <h2>AI 漫畫教材四項檢核</h2>
+    <div class="grid g4">
+      <div class="box y"><div class="num">01</div><h3>🔍 知識正確</h3><p>每一格的內容對照課本或可靠來源。</p></div>
+      <div class="box b"><div class="num">02</div><h3>🔤 文字正確</h3><p>繁體中文、沒有錯字，用語適合該年級。</p></div>
+      <div class="box p"><div class="num">03</div><h3>👤 角色一致</h3><p>四格裡的主角是同一個人，衣服髮型沒變。</p></div>
+      <div class="box g"><div class="num">04</div><h3>©️ 原創與隱私</h3><p>不模仿現有卡通角色，不放學生真實照片與姓名。</p></div>
+    </div>
+  </div>
+</section>
+
+<!-- 22 畫廊漫步 -->
+<section class="slide" style="--slidebg:var(--g)" data-t="畫廊漫步">
+  <div class="frame">
+    <div class="kick">分享時間</div>
+    <h2>畫廊漫步：兩顆星一個願望</h2>
+    <div class="grid g3">
+      <div class="box y"><div class="num">★</div><h3>第一顆星</h3><p>這份漫畫哪一格最好懂？</p></div>
+      <div class="box b"><div class="num">★</div><h3>第二顆星</h3><p>哪個角色或畫面讓你印象最深？</p></div>
+      <div class="box p"><div class="num">♥</div><h3>一個願望</h3><p>如果再改一格，你會怎麼改？</p></div>
+    </div>
+    <div class="check"><span class="en">SHARE</span><span>各組把作品上傳到 Padlet 牆，到別組作品下留言。</span></div>
+  </div>
+</section>
+
+<!-- 23 快問快答 -->
+<section class="slide" style="--slidebg:var(--y)" data-t="快問快答">
+  <div class="frame">
+    <div class="kick">點題目看答案</div>
+    <h2>老師快問快答</h2>
+    <div class="faq" id="faq"></div>
+  </div>
+</section>
+
+<!-- 24 帶走工具包 -->
+<section class="slide" style="--slidebg:var(--b)" data-t="帶走工具包">
+  <div class="frame">
+    <div class="kick">回學校馬上能用</div>
+    <h2>帶走四張提示詞卡</h2>
+    <div class="grid g2">
+      <div class="prompt"><span class="tag">1 反向提示詞</span><p class="pt">我想把「＿＿＿」做成給國小＿年級的漫畫。在你開始畫之前，有什麼問題要問我？</p><button class="copy">複製</button></div>
+      <div class="prompt"><span class="tag">2 四格大綱</span><p class="pt">先不要畫。用表格列出 4 格漫畫的：重點、畫面、台詞（15 字內）。</p><button class="copy">複製</button></div>
+      <div class="prompt"><span class="tag">3 角色鎖定</span><p class="pt">主角是（外型）、穿（衣著）、個性（個性）、口頭禪「＿＿」。每一格都要維持一模一樣的臉、髮型和衣服。</p><button class="copy">複製</button></div>
+      <div class="prompt"><span class="tag">4 生圖公式</span><p class="pt">請畫一格（畫風）漫畫，16:9。角色：（角色卡）。畫面：（描述）。對話框：（台詞，繁體中文大字）。不要：模糊、錯字、角色換衣服。</p><button class="copy">複製</button></div>
+    </div>
+  </div>
+</section>
+
+<!-- 25 結語 -->
+<section class="slide cover" style="--slidebg:var(--g)" data-t="謝謝">
+  <div class="frame" style="background:var(--p)">
+    <div class="kick">從一個概念開始</div>
+    <div class="big" style="color:var(--y)">THANK YOU!</div>
+    <h2>讓每一個知識點，<br>都有一張會說話的臉</h2>
+    <div class="meta"><span>紅焰教學</span><span>燃燒熱情，點亮未來，教學無界限！</span></div>
+    <div class="burst tr"><span>感謝!</span></div>
+  </div>
+</section>
+
+</main>
+
+<footer class="foot">
+  <button class="nb" id="prev" aria-label="上一頁">◀ PREV</button>
+  <div class="prog" aria-hidden="true"><i id="bar"></i></div>
+  <button class="nb nx" id="next" aria-label="下一頁">NEXT ▶</button>
+</footer>
+<div class="toast" id="toast">已複製！</div>
+
+<div class="lb" id="lbCast" role="dialog" aria-modal="true" aria-labelledby="lbCast-t"><div class="lbin"><button class="lbx" type="button" aria-label="關閉">✕</button><div class="kick">01｜三個角色</div><h2 id="lbCast-t">每個角色都有一個任務</h2><div class="grid g3"><div class="case"><div class="num">01</div><p class="q">學生小宇</p><p>替學生問出問題：「為什麼我滑手機停不下來？」</p></div><div class="case"><div class="num">02</div><p class="q">紅焰老師</p><p>負責解釋概念、提出方法，是知識的出口。</p></div><div class="case"><div class="num">03</div><p class="q">推推機器人</p><p>把看不見的「演算法」變成看得見的角色。</p></div></div><div class="check"><span class="en">TIP</span><span>抽象的東西（演算法、細胞、電流）擬人化成角色，學生最容易記住。</span></div></div></div>
+
+<div class="lb" id="lbPlot" role="dialog" aria-modal="true" aria-labelledby="lbPlot-t"><div class="lbin"><button class="lbx" type="button" aria-label="關閉">✕</button><div class="kick">02｜四頁起承轉合</div><h2 id="lbPlot-t">劇情骨架這樣排</h2><div class="grid g4"><div class="case"><div class="num">起</div><p class="q">生活中的問題</p><p>小宇滑手機停不下來，作業寫不完。</p></div><div class="case"><div class="num">承</div><p class="q">認識概念</p><p>老師說明什麼是「注意力經濟」。</p></div><div class="case"><div class="num">轉</div><p class="q">看見機制</p><p>推推機器人現身：演算法和錯失恐懼（FoMO）。</p></div><div class="case"><div class="num">合</div><p class="q">帶走行動</p><p>小宇學會找回自己的注意力。</p></div></div><div class="check"><span class="en">CHECK!</span><span>任何單元都能套：生活問題 → 概念 → 原理 → 行動。</span></div></div></div>
+
+<div class="lb" id="lbPanel" role="dialog" aria-modal="true" aria-labelledby="lbPanel-t"><div class="lbin"><button class="lbx" type="button" aria-label="關閉">✕</button><div class="kick">03｜一格怎麼寫</div><h2 id="lbPanel-t">一格漫畫的三個零件</h2><div class="grid g3"><div class="case"><div class="num">01</div><p class="q">畫面</p><p class="ai">小宇躺在床上，手機螢幕的光照在臉上，旁邊時鐘指向 11 點。</p></div><div class="case"><div class="num">02</div><p class="q">台詞</p><p class="ai">小宇：「再看一支影片就好…」</p></div><div class="case"><div class="num">03</div><p class="q">知識點</p><p class="ai">短影音一支接一支，讓人很難停下來。</p></div></div><div class="check"><span class="en">TIP</span><span>台詞負責「情緒」，畫面負責「情境」，知識點寫在旁白或下一格由老師角色說出。</span></div></div></div>
+
+<div class="lb" id="lbErr1" role="dialog" aria-modal="true" aria-labelledby="lbErr1-t"><div class="lbin"><button class="lbx" type="button" aria-label="關閉">✕</button><div class="kick">01｜知識說錯</div><h2 id="lbErr1-t">可愛不等於正確</h2><div class="grid g3"><div class="case"><p class="q">自然｜水的三態</p><p class="ai">漫畫台詞：「水加熱到 50 度就會沸騰！」</p><p class="bad">❌ 一般大氣壓下，水約在 100 度沸騰。</p><p class="ok">✅ 對照課本數據再上傳。</p></div><div class="case"><p class="q">數學｜分數加法</p><p class="ai">漫畫台詞：「1/2 + 1/3，上面加上面、下面加下面＝2/5！」</p><p class="bad">❌ 分數相加要先通分。</p><p class="ok">✅ 3/6 + 2/6 = 5/6。</p></div><div class="case"><p class="q">社會｜地理位置</p><p class="ai">漫畫旁白：「龜山島在花蓮外海。」</p><p class="bad">❌ 龜山島屬於宜蘭縣頭城鎮。</p><p class="ok">✅ 地名、數字、步驟一定回頭查。</p></div></div><div class="check"><span class="en">CHECK!</span><span>AI 最常錯在數字、地名和步驟，請校對組逐格對照。</span></div></div></div>
+
+<div class="lb" id="lbErr2" role="dialog" aria-modal="true" aria-labelledby="lbErr2-t"><div class="lbin"><button class="lbx" type="button" aria-label="關閉">✕</button><div class="kick">02｜文字出錯</div><h2 id="lbErr2-t">對話框裡的字要細看</h2><div class="grid g3"><div class="case"><p class="q">簡體字混入</p><p class="bad">❌「为什么会下雨？」</p><p class="ok">✅ 提示詞寫明「繁體中文」，或自己打字。</p></div><div class="case"><p class="q">看起來像字的亂碼</p><p class="bad">❌ 筆畫對不起來的假字</p><p class="ok">✅ 台詞縮到 10 字左右，或留空白對話框後製。</p></div><div class="case"><p class="q">用語不適齡</p><p class="bad">❌ 給二年級看「蒸散作用的機制」</p><p class="ok">✅ 提示詞寫清楚年級，請 AI 改成口語。</p></div></div><div class="check"><span class="en">TIP</span><span>Canva、簡報軟體都能在空白對話框上打字，最保險。</span></div></div></div>
+
+<div class="lb" id="lbErr3" role="dialog" aria-modal="true" aria-labelledby="lbErr3-t"><div class="lbin"><button class="lbx" type="button" aria-label="關閉">✕</button><div class="kick">03｜畫面走樣</div><h2 id="lbErr3-t">看人物、看手、看道具</h2><div class="grid g3"><div class="case"><p class="q">角色變臉</p><p class="bad">❌ 第三格突然換髮型、換衣服</p><p class="ok">✅ 重貼角色鎖定卡，附上第一格當參考。</p></div><div class="case"><p class="q">手指數量</p><p class="bad">❌ 六根手指、手長在奇怪的地方</p><p class="ok">✅ 改成半身構圖或手拿物品。</p></div><div class="case"><p class="q">道具錯置</p><p class="bad">❌ 溫度計刻度亂畫、地圖形狀不對</p><p class="ok">✅ 重要的圖表另外放真實資料。</p></div></div><div class="check"><span class="en">CHECK!</span><span>畫面有問題就重生那一格，不必整份重來。</span></div></div></div>
+
+<script>
+{
+  /* ---------- 星形爆炸對話框外形 ---------- */
+  const pts = [];
+  for (let i = 0; i < 28; i++) {
+    const a = Math.PI * 2 * i / 28, r = i % 2 ? 36 : 50;
+    pts.push((50 + r * Math.cos(a)).toFixed(1) + '% ' + (50 + r * Math.sin(a)).toFixed(1) + '%');
+  }
+  document.documentElement.style.setProperty('--star', 'polygon(' + pts.join(',') + ')');
+
+  /* ---------- 快問快答資料 ---------- */
+  const faqs = [
+    ['學生可以自己用 AI 生漫畫嗎？', '各平台有年齡規定，學校帳號也可能有不同設定，以官方與學校最新說明為準。國小階段建議由老師生成，學生負責讀、找錯、改台詞。'],
+    ['免費帳號夠用嗎？', '寫大綱和台詞，免費版大多夠用；生圖次數依帳號方案與當天政策而定。上課前先備好示範圖，現場不怕卡關。'],
+    ['對話框的字老是錯怎麼辦？', '台詞縮短、寫明繁體中文；最保險的做法是請 AI 畫空白對話框，再用簡報或 Canva 自己打字。'],
+    ['角色每一格長得不一樣？', '用角色鎖定卡，每次生圖都整段貼上，並附上第一格當參考圖；第一次先做 4 格就好。'],
+    ['可以用學生喜歡的卡通角色嗎？', '不建議。現有卡通角色有著作權，請 AI 依你的描述設計原創角色，也可以讓學生一起命名。'],
+    ['可以放學生的照片或名字嗎？', '不要。上傳 AI 前不放學生真實照片、姓名、班級座號，用原創角色代替。'],
+    ['AI 畫的漫畫可以直接拿來上課嗎？', '可以當教材初稿。上課前用四項檢核表看過：知識、文字、角色、原創與隱私。'],
+    ['哪些單元最適合做成漫畫？', '有「為什麼」的概念、有步驟的流程、有衝突的情境最適合，例如自然現象、數學解題、網路安全、生活禮儀。'],
+    ['漫畫要印出來還是投影？', '單頁四格可以排成 A4 列印當學習單；逐格大圖適合投影，一格一格講。'],
+    ['學生看完漫畫還能做什麼？', '請學生改寫最後一格、幫角色加一句台詞，或用同一個角色畫自己的第五格。']
+  ];
+  const faqEl = document.getElementById('faq');
+  faqEl.innerHTML = faqs.map((f, i) =>
+    '<div><button aria-expanded="false" data-i="' + i + '"><span>Q' + (i + 1) + '　' + f[0] + '</span><i>+</i></button><div class="ans" id="a' + i + '">' + f[1] + '</div></div>'
+  ).join('');
+
+  /* ---------- 抽籤主題 ---------- */
+  const picks = [
+    ['自然｜雨是怎麼來的', '我想把「水循環：雨是怎麼來的」做成給國小四年級學生看的 4 格漫畫。在你開始畫之前，有什麼問題要問我？'],
+    ['數學｜分數加法要通分', '我想把「異分母分數加法要先通分」做成給國小五年級學生看的 4 格漫畫。在你開始畫之前，有什麼問題要問我？'],
+    ['社會｜垃圾分類', '我想把「垃圾分類與資源回收」做成給國小三年級學生看的 4 格漫畫。在你開始畫之前，有什麼問題要問我？'],
+    ['資訊｜密碼要怎麼設', '我想把「設定安全的密碼」做成給國小四年級學生看的 4 格漫畫。在你開始畫之前，有什麼問題要問我？'],
+    ['健康｜為什麼要洗手', '我想把「正確洗手五步驟」做成給國小一年級學生看的 4 格漫畫。在你開始畫之前，有什麼問題要問我？'],
+    ['自然｜植物的光合作用', '我想把「植物的光合作用」做成給國小五年級學生看的 4 格漫畫。在你開始畫之前，有什麼問題要問我？'],
+    ['媒體識讀｜注意力經濟', '我想把「為什麼短影音讓人停不下來」做成給國小六年級學生看的 4 格漫畫。在你開始畫之前，有什麼問題要問我？'],
+    ['語文｜成語故事', '我想把成語「守株待兔」做成給國小三年級學生看的 4 格漫畫。在你開始畫之前，有什麼問題要問我？']
+  ];
+
+  /* ---------- 音效（Web Audio 合成） ---------- */
+  let ctx = null, soundOn = true;
+  const sndBtn = document.getElementById('snd');
+  function beep(freq, dur, type) {
+    if (!soundOn) return;
+    try {
+      ctx = ctx || new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator(), g = ctx.createGain();
+      o.type = type || 'square'; o.frequency.value = freq;
+      g.gain.setValueAtTime(0.06, ctx.currentTime);
+      g.gain.exponentialRampToValueAtTime(0.0001, ctx.currentTime + dur);
+      o.connect(g); g.connect(ctx.destination);
+      o.start(); o.stop(ctx.currentTime + dur);
+    } catch (e) { /* 無法播放就安靜略過 */ }
+  }
+  sndBtn.onclick = () => { soundOn = !soundOn; sndBtn.textContent = soundOn ? '🔊' : '🔇'; beep(660, .08); };
+
+  /* ---------- 翻頁 ---------- */
+  const deck = document.getElementById('deck');
+  const slides = [...deck.querySelectorAll('.slide')];
+  const count = document.getElementById('count');
+  const bar = document.getElementById('bar');
+  let cur = 0;
+  function show() {
+    count.textContent = (cur + 1) + ' / ' + slides.length;
+    bar.style.width = ((cur + 1) / slides.length * 100) + '%';
+  }
+  function go(i) {
+    i = Math.max(0, Math.min(slides.length - 1, i));
+    if (i !== cur) beep(i > cur ? 520 : 390, .09, 'triangle');
+    cur = i;
+    deck.scrollTo({ left: slides[i].offsetLeft, behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' });
+    show();
+  }
+  document.getElementById('prev').onclick = () => go(cur - 1);
+  document.getElementById('next').onclick = () => go(cur + 1);
+  document.addEventListener('keydown', e => {
+    if (['ArrowRight', 'PageDown'].includes(e.key) || (e.key === ' ' && e.target === document.body)) { e.preventDefault(); go(cur + 1); }
+    if (['ArrowLeft', 'PageUp'].includes(e.key)) { e.preventDefault(); go(cur - 1); }
+    if (e.key === 'Home') go(0);
+    if (e.key === 'End') go(slides.length - 1);
+  });
+  let st;
+  deck.addEventListener('scroll', () => {
+    clearTimeout(st);
+    st = setTimeout(() => { cur = Math.round(deck.scrollLeft / deck.clientWidth); show(); }, 80);
+  });
+  window.addEventListener('resize', () => { deck.scrollLeft = slides[cur].offsetLeft; });
+
+  /* ---------- 目錄 ---------- */
+  (function(){
+    const toc=document.getElementById('toc'),grid=document.getElementById('tocGrid'),btn=document.getElementById('tocBtn');
+    const cols=['var(--y)','var(--r)','var(--b)','var(--p)','var(--g)'];
+    let chs=[{t:'開場',items:[]}];
+    slides.forEach((sl,i)=>{const t=sl.dataset.t||('第'+(i+1)+'頁');
+      if(sl.classList.contains('sec')&&i>0&&sl.dataset.t!=='休息')chs.push({t:t,items:[]});
+      chs[chs.length-1].items.push([i,t]);});
+    grid.innerHTML=chs.map((c,k)=>'<section class="tch" style="--c:'+cols[k%cols.length]+'"><h3>'+(k===0?'':'第 '+k+' 章　')+c.t+'</h3><ol>'+c.items.map(([i,t])=>'<li><button type="button" data-go="'+i+'"><span class="no">'+(i+1)+'</span>'+t+'</button></li>').join('')+'</ol></section>').join('');
+    let last=null;
+    function open(){last=document.activeElement;grid.querySelectorAll('[data-go]').forEach(b=>b.setAttribute('aria-current',+b.dataset.go===cur?'true':'false'));toc.classList.add('on');(grid.querySelector('[aria-current="true"]')||document.getElementById('tocX')).focus();beep(700,.1,'triangle');}
+    function close(){toc.classList.remove('on');if(last)last.focus();}
+    btn.onclick=open;document.getElementById('tocX').onclick=close;
+    toc.addEventListener('click',e=>{if(e.target===toc)close();const b=e.target.closest('[data-go]');if(b){close();go(+b.dataset.go);}});
+    document.addEventListener('keydown',e=>{if(!toc.classList.contains('on'))return;if(e.key==='Escape')close();e.stopImmediatePropagation();},true);
+  })();
+
+  /* ---------- 全螢幕 ---------- */
+  document.getElementById('fs').onclick = async () => {
+    try {
+      if (!document.fullscreenElement) await document.documentElement.requestFullscreen();
+      else await document.exitFullscreen();
+    } catch (e) { toast('此視窗不支援全螢幕，請改用瀏覽器全螢幕（F11）'); }
+  };
+
+  /* ---------- 提示 ---------- */
+  const tEl = document.getElementById('toast');
+  let tt;
+  function toast(msg) {
+    tEl.textContent = msg; tEl.style.display = 'block';
+    clearTimeout(tt); tt = setTimeout(() => { tEl.style.display = 'none'; }, 1800);
+  }
+
+  /* ---------- 點擊事件：複製、快問快答 ---------- */
+  document.addEventListener('click', async e => {
+    const c = e.target.closest('.copy');
+    if (c) {
+      const txt = c.parentElement.querySelector('.pt').textContent;
+      try { await navigator.clipboard.writeText(txt); toast('已複製！貼到 Gemini 試試看'); beep(880, .12, 'sine'); }
+      catch (err) { toast('無法自動複製，請長按文字複製'); }
+      return;
+    }
+    const q = e.target.closest('.faq button');
+    if (q) {
+      const open = q.getAttribute('aria-expanded') === 'true';
+      q.setAttribute('aria-expanded', String(!open));
+      q.querySelector('i').textContent = open ? '+' : '−';
+      document.getElementById('a' + q.dataset.i).style.display = open ? 'none' : 'block';
+      beep(open ? 330 : 600, .07, 'triangle');
+    }
+  });
+
+  /* ---------- 抽籤 ---------- */
+  const out = document.getElementById('pickOut');
+  document.getElementById('spin').onclick = () => {
+    let n = 0;
+    const timer = setInterval(() => {
+      const p = picks[Math.floor(Math.random() * picks.length)];
+      out.querySelector('.tag').textContent = p[0];
+      out.querySelector('.pt').textContent = p[1];
+      beep(300 + n * 40, .05);
+      if (++n > 12) { clearInterval(timer); beep(990, .25, 'sine'); }
+    }, 90);
+  };
+
+  /* ---------- 燈箱 ---------- */
+  const lbs=document.querySelectorAll('.lb');let lbLast=null;
+  function lbOpen(id){const el=document.getElementById(id);if(!el)return;lbLast=document.activeElement;el.classList.add('on');el.querySelector('.lbx').focus();beep(700,.1,'triangle');}
+  function lbClose(){lbs.forEach(l=>l.classList.remove('on'));if(lbLast)lbLast.focus();}
+  document.querySelectorAll('[data-lb]').forEach(b=>b.addEventListener('click',()=>lbOpen(b.dataset.lb)));
+  lbs.forEach(l=>l.addEventListener('click',e=>{if(e.target===l||e.target.closest('.lbx'))lbClose();}));
+  document.addEventListener('keydown',e=>{if(!document.querySelector('.lb.on'))return;if(e.key==='Escape')lbClose();e.stopImmediatePropagation();},true);
+
+  show();
+}
+</script>
+</body>
+</html>
